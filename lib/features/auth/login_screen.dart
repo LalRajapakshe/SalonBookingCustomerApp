@@ -7,6 +7,7 @@ import '../../core/theme/app_decorations.dart';
 import '../../core/theme/app_dimensions.dart';
 import '../../core/theme/app_text_styles.dart';
 import '../../shared/widgets/app_primary_button.dart';
+import 'activate_account_screen.dart';
 import 'customer_auth_api.dart';
 
 class LoginScreen extends StatefulWidget {
@@ -79,7 +80,7 @@ class _LoginScreenState extends State<LoginScreen> {
             Text('Welcome back', style: AppTextStyles.display.copyWith(fontSize: 28)),
             const SizedBox(height: 8),
             const Text(
-              'Use the username and password created for your customer account.',
+              'Sign in with your mobile number and the password you chose when you activated your account.',
               style: AppTextStyles.body,
             ),
             const SizedBox(height: 24),
@@ -148,6 +149,20 @@ class _LoginScreenState extends State<LoginScreen> {
                     AppPrimaryButton(
                       label: _saving ? 'Signing in…' : 'Sign in',
                       onPressed: _saving ? null : _submit,
+                    ),
+                    const SizedBox(height: 8),
+                    TextButton(
+                      key: const Key('activate-account'),
+                      onPressed: _saving
+                          ? null
+                          : () {
+                              Navigator.of(context).push(
+                                MaterialPageRoute<void>(
+                                  builder: (_) => ActivateAccountScreen(auth: widget.auth),
+                                ),
+                              );
+                            },
+                      child: const Text('Activate account'),
                     ),
                   ],
                 ),

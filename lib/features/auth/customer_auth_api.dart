@@ -44,6 +44,26 @@ class CustomerAuthApi {
     );
   }
 
+  /// `POST /api/Auth/activate`. Sets the customer's own password. The code is not stored.
+  Future<void> activate({
+    required String mobileNo,
+    required String activationCode,
+    required String password,
+    String? tenantCode,
+  }) async {
+    final payload = <String, dynamic>{
+      'mobileNo': mobileNo.trim(),
+      'activationCode': activationCode.trim(),
+      'password': password,
+    };
+    final code = tenantCode?.trim();
+    if (code != null && code.isNotEmpty) payload['tenantCode'] = code;
+    final body = await _client.postJson('/api/Auth/activate', payload);
+    if (body['activated'] != true) {
+      throw const ApiException('The account was not activated.');
+    }
+  }
+
   static bool _isCustomer(Object? value) {
     if (value is num) return value.toInt() == 3;
     if (value is String) return value.toLowerCase() == 'customer';

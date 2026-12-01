@@ -16,6 +16,25 @@ void main() {
     expect(find.text('Welcome back'), findsOneWidget);
     expect(find.text('Username'), findsOneWidget);
     expect(find.text('Password'), findsOneWidget);
+    expect(find.text('Activate account'), findsOneWidget);
+  });
+
+  testWidgets('activation asks for the mobile number, code, and a new password', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(800, 1400));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await tester.pumpWidget(const MaterialApp(home: LoginScreen()));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.byKey(const Key('activate-account')));
+    await tester.tap(find.byKey(const Key('activate-account')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Choose your password'), findsOneWidget);
+    await tester.ensureVisible(find.widgetWithText(AppPrimaryButton, 'Activate account'));
+    await tester.tap(find.widgetWithText(AppPrimaryButton, 'Activate account'));
+    await tester.pump();
+    expect(find.text('Mobile number is required'), findsOneWidget);
+    expect(find.text('Activation code is required'), findsOneWidget);
+    expect(find.text('Password must be at least 8 characters'), findsOneWidget);
   });
 
   testWidgets('profile opens the sign-in form', (tester) async {
