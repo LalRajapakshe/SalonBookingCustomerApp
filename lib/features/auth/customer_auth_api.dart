@@ -64,6 +64,42 @@ class CustomerAuthApi {
     }
   }
 
+  /// `POST /api/Auth/forgot-password`. The response does not reveal whether the mobile number exists.
+  Future<String> requestPasswordReset({
+    required String mobileNo,
+    String? tenantCode,
+  }) async {
+    final payload = <String, dynamic>{'mobileNo': mobileNo.trim()};
+    final code = tenantCode?.trim();
+    if (code != null && code.isNotEmpty) payload['tenantCode'] = code;
+    final body = await _client.postJson('/api/Auth/forgot-password', payload);
+    final message = body['message'];
+    if (message is! String || message.trim().isEmpty) {
+      throw const ApiException('The password reset request was not accepted.');
+    }
+    return message.trim();
+  }
+
+  /// `POST /api/Auth/reset-password`. Replaces the password only after the reset code is accepted.
+  Future<void> resetPassword({
+    required String mobileNo,
+    required String resetCode,
+    required String password,
+    String? tenantCode,
+  }) async {
+    final payload = <String, dynamic>{
+      'mobileNo': mobileNo.trim(),
+      'resetCode': resetCode.trim(),
+      'password': password,
+    };
+    final code = tenantCode?.trim();
+    if (code != null && code.isNotEmpty) payload['tenantCode'] = code;
+    final body = await _client.postJson('/api/Auth/reset-password', payload);
+    if (body['reset'] != true) {
+      throw const ApiException('The password was not changed.');
+    }
+  }
+
   static bool _isCustomer(Object? value) {
     if (value is num) return value.toInt() == 3;
     if (value is String) return value.toLowerCase() == 'customer';

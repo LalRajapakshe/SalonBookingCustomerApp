@@ -17,6 +17,44 @@ void main() {
     expect(find.text('Username'), findsOneWidget);
     expect(find.text('Password'), findsOneWidget);
     expect(find.text('Activate account'), findsOneWidget);
+    expect(find.text('Forgot Password?'), findsOneWidget);
+  });
+
+  testWidgets('forgot password asks for the mobile number, then the code and a new password', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(800, 1600));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await tester.pumpWidget(MaterialApp(home: LoginScreen(auth: _ResetAuth())));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.byKey(const Key('forgot-password')));
+    await tester.tap(find.byKey(const Key('forgot-password')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Forgot your password?'), findsOneWidget);
+    await tester.ensureVisible(find.byKey(const Key('reset-request')));
+    await tester.tap(find.byKey(const Key('reset-request')));
+    await tester.pump();
+    expect(find.text('Mobile number is required'), findsOneWidget);
+
+    await tester.enterText(find.byKey(const Key('reset-mobile')), '0773001001');
+    await tester.tap(find.byKey(const Key('reset-request')));
+    await tester.pumpAndSettle();
+    expect(find.text('If an activated account matches, a code was sent.'), findsOneWidget);
+    expect(find.byKey(const Key('reset-code')), findsOneWidget);
+
+    await tester.enterText(find.byKey(const Key('reset-code')), '12345678');
+    await tester.enterText(find.byKey(const Key('reset-password')), 'short');
+    await tester.enterText(find.byKey(const Key('reset-confirm')), 'different');
+    await tester.ensureVisible(find.byKey(const Key('reset-submit')));
+    await tester.tap(find.byKey(const Key('reset-submit')));
+    await tester.pump();
+    expect(find.text('Password must be at least 8 characters'), findsOneWidget);
+    expect(find.text('Passwords do not match'), findsOneWidget);
+
+    await tester.enterText(find.byKey(const Key('reset-password')), 'Replacement1');
+    await tester.enterText(find.byKey(const Key('reset-confirm')), 'Replacement1');
+    await tester.tap(find.byKey(const Key('reset-submit')));
+    await tester.pumpAndSettle();
+    expect(find.text('Your password was changed. Sign in with the new password.'), findsOneWidget);
   });
 
   testWidgets('activation asks for the mobile number, code, and a new password', (tester) async {
@@ -116,6 +154,24 @@ void main() {
     expect(controller.signedIn, isNull);
     expect(find.text('Sign in'), findsOneWidget);
   });
+}
+
+class _ResetAuth extends CustomerAuthApi {
+  @override
+  Future<String> requestPasswordReset({
+    required String mobileNo,
+    String? tenantCode,
+  }) async {
+    return 'If an activated account matches, a code was sent.';
+  }
+
+  @override
+  Future<void> resetPassword({
+    required String mobileNo,
+    required String resetCode,
+    required String password,
+    String? tenantCode,
+  }) async {}
 }
 
 class _ScriptedAuth extends CustomerAuthApi {

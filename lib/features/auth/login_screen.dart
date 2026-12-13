@@ -9,6 +9,7 @@ import '../../core/theme/app_text_styles.dart';
 import '../../shared/widgets/app_primary_button.dart';
 import 'activate_account_screen.dart';
 import 'customer_auth_api.dart';
+import 'reset_password_screen.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key, this.auth});
@@ -28,6 +29,7 @@ class _LoginScreenState extends State<LoginScreen> {
   bool _obscurePassword = true;
   bool _saving = false;
   String? _error;
+  String? _notice;
 
   @override
   void dispose() {
@@ -138,6 +140,13 @@ class _LoginScreenState extends State<LoginScreen> {
                       ),
                       onFieldSubmitted: (_) => _saving ? null : _submit(),
                     ),
+                    if (_notice != null) ...[
+                      const SizedBox(height: 14),
+                      Text(
+                        _notice!,
+                        style: AppTextStyles.body.copyWith(color: AppColors.heading),
+                      ),
+                    ],
                     if (_error != null) ...[
                       const SizedBox(height: 14),
                       Text(
@@ -151,6 +160,24 @@ class _LoginScreenState extends State<LoginScreen> {
                       onPressed: _saving ? null : _submit,
                     ),
                     const SizedBox(height: 8),
+                    TextButton(
+                      key: const Key('forgot-password'),
+                      onPressed: _saving
+                          ? null
+                          : () async {
+                              final reset = await Navigator.of(context).push<bool>(
+                                MaterialPageRoute<bool>(
+                                  builder: (_) => ResetPasswordScreen(auth: widget.auth),
+                                ),
+                              );
+                              if (!mounted || reset != true) return;
+                              setState(() {
+                                _error = null;
+                                _notice = 'Your password was changed. Sign in with the new password.';
+                              });
+                            },
+                      child: const Text('Forgot Password?'),
+                    ),
                     TextButton(
                       key: const Key('activate-account'),
                       onPressed: _saving
